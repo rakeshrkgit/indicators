@@ -1,0 +1,30 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{TITLE}} · Indicator Dashboard</title>
+<style>{{STYLES}}</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Daily technical analysis</div>
+      <h1>{{TITLE}}</h1>
+      <p class="subtitle">Price action, momentum, trend strength and volume distribution</p>
+    </div>
+    <nav class="controls" aria-label="Date range">
+      <button data-window="30">1M</button><button data-window="90">3M</button>
+      <button data-window="180">6M</button><button data-window="365">1Y</button>
+      <button data-window="all" class="active">All</button>
+      <button id="theme-toggle" type="button" aria-label="Toggle color theme" aria-pressed="false">Dark theme</button>
+    </nav>
+  </header>
+  <p class="meta" id="range-label"></p>
+  <div class="grid">{{PANELS}}</div>
+  <p class="footer">VWAP accumulates from the first supplied daily bar. Volume profile assigns each bar’s full volume to its close-price bin.</p>
+</main>
+<script>window.DASHBOARD_DATA={{DATA}};
+{{CLIENT}}</script>
+</body>
+</html>

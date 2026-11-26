@@ -53,3 +53,50 @@ The input contains daily date, open, high, low, close, shares traded, and turnov
 - Run the CLI against the provided sample and verify row count, headers, no input mutation, and 50-bin profile output.
 - Use hand-calculable short series in unit tests to check seed, warmup, and edge behavior.
 
+
+## Interactive graph requirements (EARS)
+
+- **When** the user runs the graph command with an enriched indicator CSV, **the system shall** generate one standalone HTML dashboard containing price with VWAP, MACD, RSI, ATR, Choppiness, ADX with +DI/-DI, Williams %R, and the close-binned volume profile.
+- **When** the dashboard is opened without network access, **the system shall** render all charts without external scripts, stylesheets, fonts, or services.
+- **When** the user changes the selected period, **the system shall** update every time-series chart and the volume profile to the same date window.
+- **When** the user hovers a point on a time-series chart, **the system shall** show its date and available series values.
+- **When** a field is blank during indicator warmup, **the system shall** leave that point out of the graph without shifting the remaining dates.
+- **When** the input CSV is invalid or missing a required field, **the system shall** stop with a useful error and shall not emit a misleading dashboard.
+
+## Graph implementation plan
+
+1. Add dashboard requirements, assumptions, and rendering plan to this OKF document; record UI and data choices in `memory/decisions.md`.
+2. Write tests for standalone HTML output, required chart panels/series, date controls, warmup nulls, and safe embedded CSV text.
+3. Implement a dependency-free HTML renderer using canvas and inline JavaScript, with a shared chart scale/tooltip layer.
+4. Add a CLI command for enriched CSV to HTML output; generate the supplied dataset dashboard.
+5. Completed: tests, syntax checks, light/dark browser inspection, and measured coverage; MI, Cognitive Complexity, and semantic duplication remain unmeasured because no standard analyzer is configured.
+
+## Graph implementation results
+
+- The graph command accepts raw OHLCV CSV and enriched indicator CSV; it generated an offline dashboard for 249 rows from the provided source.
+- Browser review confirmed all eight chart panels render, the 3M control updates the shared window to 63 sessions, and candle hover displays date/OHLC/VWAP values.
+- `node --test --experimental-test-coverage`: 15 tests passed; reported line coverage 90.86%, branch coverage 74.69%, and function coverage 93.18% across instrumented modules (`dashboard.js` and `index.js`). This does not instrument the generated browser script or CLI entry points.
+- `node --check` passed for `index.js`, `cli.js`, `dashboard.js`, `dashboard-client.js`, and `graph.js`.
+- Maintainability Index, Cognitive Complexity, and semantic duplication scores are not reported: no standard analyzer is installed/configured, and hand-built scores would not be reliable.
+
+
+## Theme toggle requirements (EARS)
+
+- **When** a dashboard opens and the user has not selected a theme, **the system shall** use the browser's light/dark preference.
+- **When** the user activates the theme control, **the system shall** switch the entire dashboard, including controls, hover tooltips, chart axes, and legends, to the other theme and redraw all canvases.
+- **When** the user selects a theme, **the system shall** persist that choice and restore it on the next dashboard visit.
+- **When** the theme control is rendered, **the system shall** expose its current state accessibly and describe the action the control will perform.
+- **When** the operating system theme changes and the user has no saved override, **the system shall** follow the new system preference.
+
+## Theme implementation plan
+
+1. Record the user-confirmed toggle requirement, default system theme, persisted override, and EARS rules here and in `memory/decisions.md`.
+2. Add tests for the accessible toggle, saved-theme behavior hook, system preference fallback, and theme styles before changing implementation.
+3. Add light/dark CSS tokens and derive canvas colors from those tokens; toggle theme then redraw the current date window.
+4. Regenerate the sample dashboard and verify light/dark computed colors, active time-window state, and hover readout in the browser.
+5. Completed: tests, static syntax checks, browser theme inspection, and coverage reporting.
+
+## Theme validation results
+
+- Browser checks confirmed OS preference fallback, accessible toggle state, theme persistence after reload, updated page/control/tooltip/canvas colors, and retention of the selected 3M window (63 sessions).
+- Regression review found and fixed a UTF-8 BOM embedded before the first CSS rule, which had caused the default dark theme palette to be ignored. The renderer strips BOMs from embedded assets and tests this.

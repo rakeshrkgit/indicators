@@ -52,3 +52,17 @@ const profile = volumeProfile(bars, 50);
 ```sh
 node --test
 ```
+
+## Generate the interactive graph dashboard
+
+Use the graph command with either the original OHLCV CSV or an enriched CSV produced by `cli.js`:
+
+```sh
+node graph.js "C:\Users\rakes\Downloads\Trading_CSV_diles\NIFTY 50-01-10-2024-to-01-10-2025.csv" nifty50-dashboard.html
+```
+
+The output is a single self-contained HTML file. It includes price candles with VWAP, MACD, RSI, ATR, Choppiness, ADX with +DI/-DI, Williams %R, and volume profile. The 1M/3M/6M/1Y/All controls update every graph together, and hovering a graph shows the date and values. The dashboard runs offline.
+
+The graph renderer and browser assets are in [dashboard.js](./dashboard.js), [dashboard-client.js](./dashboard-client.js), [dashboard-template.html](./dashboard-template.html), and [dashboard.css](./dashboard.css). Data is recalculated through the indicator library when the input CSV has no complete indicator columns.
+
+The dashboard now has an accessible light/dark toggle. It follows the system preference on first open and persists a manual choice across reloads. The toggle redraws all canvas charts without resetting the current time range.
