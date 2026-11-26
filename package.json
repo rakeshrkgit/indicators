@@ -1,0 +1,12 @@
+{
+  "name": "daily-market-indicators",
+  "version": "1.0.0",
+  "description": "Dependency-free technical indicators for daily OHLCV CSV data",
+  "main": "index.js",
+  "type": "commonjs",
+  "bin": { "daily-indicators": "./cli.js" },
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
+
